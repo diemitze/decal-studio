@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="drop" class="hidden">Drop the image here</div>
+<div id="app" class="hidden">
+  <header>
+    <div class="title"><span id="model">Stickers</span><small id="plate"></small></div>
+    <div class="bal">
+      <div><label>Cash</label><b id="cash">$0</b></div>
+      <div><label>Bank</label><b id="bank">$0</b></div>
+    </div>
+  </header>
+  <div class="scroll">
+    <section>
+      <h3>Add an image</h3>
+      <div class="row">
+        <button id="file" class="ghost">Choose file</button>
+        <input id="url" type="text" placeholder="or paste an image link" spellcheck="false">
+        <button id="load" class="ghost">Load</button>
+      </div>
+      <p class="note">You can also drag a file onto this window or press Ctrl+V with an image copied.</p>
+      <input id="fileinput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden">
+      <h3>Your images</h3>
+      <div id="imgs"></div>
+    </section>
+    <div id="banner" class="hidden"></div>
+    <section>
+      <h3>On this car <small id="count"></small></h3>
+      <div id="list"></div>
+      <div id="ctl" class="hidden">
+        <label>Size <b id="sv"></b></label>
+        <input id="size" type="range" min="0" max="1000" value="200">
+        <label>Width <b id="xv"></b></label>
+        <input id="wid" type="range" min="0" max="1000" value="250">
+        <label>Rotation <b id="rv"></b></label>
+        <input id="rot" type="range" min="0" max="360" value="0">
+        <label>Opacity <b id="ov"></b></label>
+        <input id="opa" type="range" min="10" max="100" value="100">
+        <label>Brightness <b id="bv"></b></label>
+        <input id="bri" type="range" min="30" max="100" value="100">
+        <label>Height off the body <b id="lv"></b></label>
+        <input id="lft" type="range" min="0" max="1000" value="600">
+        <div class="row">
+          <button id="flip" class="ghost">Mirror</button>
+          <button id="flipv" class="ghost">Flip up/down</button>
+          <button id="move" class="ghost">Move</button>
+        </div>
+        <div class="row">
+          <button id="dup" class="ghost">Duplicate</button>
+          <button id="side" class="ghost">Other side</button>
+          <button id="del" class="ghost danger">Delete</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer>
+    <div class="row"><span>New stickers</span><b id="total">$0</b></div>
+    <div class="row">
+      <select id="method">
+        <option value="auto">Cash, then bank</option>
+        <option value="cash">Cash only</option>
+        <option value="bank">Bank only</option>
+      </select>
+      <button id="spin" class="ghost">Spin</button>
+    </div>
+    <div id="msg"></div>
+    <div class="row">
+      <button id="save" class="buy">Save</button>
+      <button id="close" class="ghost">Close</button>
+    </div>
+  </footer>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

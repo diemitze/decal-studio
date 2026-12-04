@@ -40,7 +40,7 @@ function render(d) {
   d.images.forEach((h) => {
     const el = document.createElement('div');
     el.className = 'im';
-    el.innerHTML = `<img src="${src(h)}"><button class="x" title="Delete image">&times;</button>`;
+    el.innerHTML = `<img src="${src(h)}">${d.waiting && d.waiting[h] ? '<b class="wait" title="Waiting for a moderator, only you can see it">Pending</b>' : ''}<button class="x" title="Delete image">&times;</button>`;
     el.onclick = () => post('pick', { hash: h });
     const x = el.querySelector('.x');
     x.onclick = async (e) => {
@@ -65,7 +65,7 @@ function render(d) {
   d.stickers.forEach((s, i) => {
     const el = document.createElement('div');
     el.className = 'st' + (s.id === d.sel ? ' sel' : '');
-    el.innerHTML = `<img src="${src(s.h)}"><span>Sticker ${i + 1}</span>${s.new ? `<em>${money(d.unit)}</em>` : ''}`;
+    el.innerHTML = `<img src="${src(s.h)}"><span>Sticker ${i + 1}</span>${d.waiting && d.waiting[s.h] ? '<b class="wait">Pending</b>' : ''}${s.new ? `<em>${money(d.unit)}</em>` : ''}`;
     el.onclick = () => post('select', { id: s.id });
     list.appendChild(el);
   });

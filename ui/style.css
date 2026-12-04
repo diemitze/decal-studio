@@ -60,3 +60,6 @@ button.buy:hover { filter: brightness(1.1); }
 #imgs .x { position: absolute; top: 2px; right: 2px; padding: 0 6px; height: 20px; font-size: 14px; line-height: 18px; border-radius: 10px; background: rgba(0, 0, 0, .65); color: #fff; border: 0; opacity: 0; }
 #imgs .im:hover .x, #imgs .x.sure { opacity: 1; }
 #imgs .x.sure { background: #c0392b; font-size: 11px; }
+
+b.wait { font-size: 10px; font-weight: 600; color: #1a1205; background: #f5b82e; border-radius: 4px; padding: 1px 5px; }
+#imgs .im b.wait { position: absolute; left: 3px; bottom: 3px; }

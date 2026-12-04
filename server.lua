@@ -140,8 +140,8 @@ end
 
 local function userImages(P)
     local out = {}
-    for _, r in ipairs(MySQL.query.await('SELECT hash, thumb FROM decal_images WHERE citizenid = ? ORDER BY created DESC', { P.PlayerData.citizenid }) or {}) do
-        out[#out + 1] = { h = r.hash, t = r.thumb }
+    for _, r in ipairs(MySQL.query.await('SELECT hash, thumb, approved FROM decal_images WHERE citizenid = ? ORDER BY created DESC', { P.PlayerData.citizenid }) or {}) do
+        out[#out + 1] = { h = r.hash, t = r.thumb, a = r.approved ~= 0 }
     end
     return out
 end
@@ -167,7 +167,7 @@ RegisterNetEvent('decal:chunk', function(id, i, n, part)
     local data = table.concat(u.parts)
     local b64 = data:match('^data:image/[%w%+%.%-]+;base64,(.+)$')
     local hash, err = storeImage(P, b64 or '')
-    TriggerClientEvent('decal:uploaded', src, id, hash ~= nil, hash or err)
+    TriggerClientEvent('decal:uploaded', src, id, hash ~= nil, hash or err, hash and imgOk[hash] or false)
 end)
 
 -- the menu cannot load images from the http server itself, so small previews travel with the library list
@@ -241,7 +241,7 @@ QBCore.Functions.CreateCallback('decal:fetchUrl', function(src, cb, url)
             return cb(false, 'Could not use that image (PNG, JPG, WebP or GIF under 500 KB)')
         end
         local hash, err = storeImage(P, b64encode(body))
-        cb(hash ~= nil, hash or err)
+        cb(hash ~= nil, hash or err, hash and imgOk[hash] or false)
     end, 'GET', '', { ['User-Agent'] = 'Mozilla/5.0' })
 end)
 

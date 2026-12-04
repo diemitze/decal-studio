@@ -297,7 +297,7 @@ local function push(msg, ok)
     for _, st in ipairs(ed.list) do out[#out + 1] = { id = st.id, h = st.h, s = st.s, r = st.r, f = st.f, fy = st.fy, x = st.x or 1.0, o = st.o or 1.0, br = st.br or 1.0, l = st.l or 0, new = not ed.orig[st.id] } end
     SendNUIMessage({
         action = 'state', stickers = out, sel = ed.sel, placing = ed.pending ~= nil, moving = ed.moving,
-        total = price(), cash = ed.cash, bank = ed.bank, images = ed.images, thumbs = ed.thumbs, base = baseUrl(),
+        total = price(), cash = ed.cash, bank = ed.bank, images = ed.images, thumbs = ed.thumbs, waiting = ed.waiting, base = baseUrl(),
         max = Config.Max, unit = Config.Price, msg = msg, ok = ok, minS = Config.MinSize, maxS = Config.MaxSize,
         minX = Config.MinStretch, maxX = Config.MaxStretch, minL = Config.MinLift, maxL = Config.MaxLift,
     })
@@ -334,13 +334,14 @@ AddEventHandler('decal:open', function(veh)
         end
         local orig, list = {}, info.list or {}
         for _, st in ipairs(list) do orig[st.id] = true end
-        local images, thumbs = {}, {}
+        local images, thumbs, waiting = {}, {}, {}
         for _, im in ipairs(info.images or {}) do
             images[#images + 1] = im.h
+            if im.a == false then waiting[im.h] = true end
             if im.t then thumbs[im.h] = im.t end
         end
         ed = {
-            veh = veh, plate = plate, list = list, orig = orig, images = images, thumbs = thumbs, thumbTried = {}, cash = info.cash, bank = info.bank,
+            veh = veh, plate = plate, list = list, orig = orig, images = images, thumbs = thumbs, waiting = waiting, thumbTried = {}, cash = info.cash, bank = info.bank,
             wasFrozen = IsEntityPositionFrozen(veh),
         }
         FreezeEntityPosition(veh, true)
@@ -375,7 +376,7 @@ RegisterNUICallback('cam', function(d, cb)
     cb('ok')
 end)
 
-RegisterNetEvent('decal:uploaded', function(id, ok, res)
+RegisterNetEvent('decal:uploaded', function(id, ok, res, approved)
     if id ~= upId or not upCb then return end
     local cb = upCb
     upCb = nil
@@ -383,6 +384,7 @@ RegisterNetEvent('decal:uploaded', function(id, ok, res)
         local have = false
         for _, h in ipairs(ed.images) do if h == res then have = true end end
         if not have then table.insert(ed.images, 1, res) end
+        if approved == false then ed.waiting[res] = true end
     end
     cb({ ok = ok, hash = ok and res or nil, msg = not ok and res or nil })
     if ed then push() end
@@ -411,8 +413,9 @@ end)
 
 RegisterNUICallback('url', function(d, cb)
     if not ed then return cb({ ok = false }) end
-    QBCore.Functions.TriggerCallback('decal:fetchUrl', function(ok, res)
+    QBCore.Functions.TriggerCallback('decal:fetchUrl', function(ok, res, approved)
         if ok and ed then
+            if approved == false then ed.waiting[res] = true end
             local have = false
             for _, h in ipairs(ed.images) do if h == res then have = true end end
             if not have then table.insert(ed.images, 1, res) end
